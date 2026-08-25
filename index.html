@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《文具的家》清新消消乐</title>
+    <style>
+        /* 全局配色：薄荷绿、浅杏橙、奶白，无大红蓝黄紫 */
+        body {
+            margin: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'KaiTi', sans-serif;
+            background: linear-gradient(135deg, #E3F2E3, #F9F6F0); /* 浅绿到奶白渐变 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 漂浮文具背景（弱化颜色） */
+        .bg-decor {
+            position: fixed;
+            font-size: 40px;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 6s ease-in-out infinite;
+            filter: grayscale(30%);
+        }
+        .bg-decor.d1 { top: 5%; left: 10%; }
+        .bg-decor.d2 { top: 15%; right: 5%; animation-delay: 1s; }
+        .bg-decor.d3 { bottom: 10%; left: 20%; animation-delay: 2s; }
+        .bg-decor.d4 { bottom: 5%; right: 10%; animation-delay: 3s; }
+        .bg-decor.d5 { top: 50%; left: 5%; animation-delay: 4s; }
+        .bg-decor.d6 { top: 50%; right: 5%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* 主容器 */
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            background: #FFFDF9; /* 纸白 */
+            border: 6px solid #A8D5BA; /* 淡薄荷绿边框 */
+            border-radius: 30px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.8rem;
+            color: #4B7E5F; /* 墨绿 */
+            margin: 0 0 20px;
+            text-shadow: 2px 2px 0px #E6E6E6;
+            letter-spacing: 2px;
+        }
+
+        /* 选择页 */
+        .selection-page { text-align: center; }
+        .section-title {
+            font-size: 1.8rem;
+            color: #6B8E7B;
+            background: #F2F8F0;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+            border: 3px dashed #A8D5BA;
+            margin: 15px 0;
+        }
+
+        .selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .select-item {
+            background: #FFFFFF;
+            border: 4px solid #C1D5C8;
+            border-radius: 20px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'KaiTi', '楷体', serif;
+            font-size: 2.2rem;
+            position: relative;
+            box-shadow: 0 5px 0 #C1D5C8;
+        }
+
+        .select-item.selected {
+            background: #E3F2E3;
+            border-color: #6B8E7B;
+            box-shadow: 0 5px 0 #6B8E7B;
+            transform: scale(1.05);
+        }
+        .select-item.selected::after {
+            content: "✓";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #6B8E7B;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            font-size: 20px;
+            border: 3px solid #FFF;
+        }
+        .select-item span {
+            display: block;
+            font-family: '方正姚体', 'STYaoti', serif;
+            font-size: 1.2rem;
+            color: #7A7A7A;
+        }
+
+        /* 按钮颜色：清新的豆绿色 */
+        .btn {
+            background: #6B8E7B;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.8rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 8px 0 #4B6A57;
+            transition: all 0.1s;
+            margin: 20px auto;
+        }
+        .btn:hover { transform: translateY(-3px); filter: brightness(1.1); }
+        .btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #4B6A57; }
+
+        /* 游戏页 */
+        .game-page { display: none; position: relative; }
+
+        /* 小助手 */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #E3F2E3;
+            border-radius: 50px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border: 4px solid #A8D5BA;
+            position: relative;
+        }
+
+        .mascot { font-size: 3rem; animation: wiggle 1s infinite; }
+        .bubble {
+            background: #FFFFFF;
+            border: 3px solid #A8D5BA;
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 1.2rem;
+            color: #4B7E5F;
+            position: absolute;
+            top: -20px;
+            left: 50px;
+            white-space: nowrap;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.05);
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4B7E5F;
+        }
+
+        .btn-tool {
+            background: #A8D5BA;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #444;
+            box-shadow: 0 4px 0 #6B8E7B;
+            border: 2px solid #FFF;
+        }
+        .btn-tool:active { transform: translateY(4px); box-shadow: none; }
+
+        /* 卡片配色（浅杏橙和浅绿） */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            border: 4px dashed #A8D5BA;
+        }
+
+        .card {
+            border-radius: 20px;
+            padding: 20px 10px;
+            font-size: 3rem;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        /* 汉字卡片：浅杏色 */
+        .card.hanzi {
+            font-family: 'KaiTi', '楷体', serif;
+            font-weight: bold;
+            background: #FFEFD5; 
+            border: 4px solid #F5CBA7;
+            box-shadow: 0 5px 0 #E0A97B;
+        }
+
+        /* 拼音卡片：浅薄荷绿 */
+        .card.pinyin {
+            font-family: '方正姚体', 'STYaoti', serif;
+            font-size: 2.5rem;
+            color: #455A4C;
+            background: #DCEDC1;
+            border: 4px solid #A9C79E;
+            box-shadow: 0 5px 0 #87A678;
+        }
+
+        .card:hover { transform: scale(1.05); }
+        .card.selected {
+            transform: scale(0.95);
+            border: 6px solid #C1D5C8;
+            box-shadow: 0 0 20px #C1D5C8;
+            z-index: 10;
+        }
+
+        .card.removed {
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.5s;
+        }
+
+        .card.removed::after {
+            content: "✨⭐🌟";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            animation: starBurst 0.8s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes starBurst {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(3) rotate(180deg); }
+        }
+
+        .card.wrong {
+            animation: shake 0.5s;
+            border-color: #D3D3D3;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .card.hint {
+            animation: glow 1s infinite alternate;
+            border-color: #87A678;
+            box-shadow: 0 0 20px #87A678;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #87A678; }
+            to { box-shadow: 0 0 25px #87A678; transform: scale(1.1); }
+        }
+
+        /* ★ 核心修改：全屏居中的胜利弹窗 (适配横屏iPad) ★ */
+        #success-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .success-modal {
+            background: #FDF5E6;
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%; /* 横屏平板也能完美居中 */
+            border: 8px solid #6B8E7B;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: bounceIn 0.6s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 3rem;
+            color: #4B7E5F;
+            margin-bottom: 20px;
+        }
+
+        .modal-emoji {
+            font-size: 5rem;
+            margin: 20px 0;
+        }
+
+        /* 关闭按钮 */
+        .modal-btn {
+            background: #6B8E7B;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 6px 0 #4B6A57;
+        }
+        .modal-btn:active { transform: translateY(6px); box-shadow: none; }
+
+        /* 自适应媒体查询 */
+        @media (max-width: 600px) {
+            .card { font-size: 1.8rem; padding: 10px; }
+            .card.pinyin { font-size: 1.5rem; }
+            .toolbar { padding: 10px; flex-wrap: wrap; }
+            .bubble { display: none; }
+            h1 { font-size: 1.8rem; }
+            .btn-tool { font-size: 1rem; padding: 5px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decor d1">✏️</div>
+    <div class="bg-decor d2">📐</div>
+    <div class="bg-decor d3">📎</div>
+    <div class="bg-decor d4">☁️</div>
+    <div class="bg-decor d5">🍃</div>
+    <div class="bg-decor d6">🔖</div>
+
+<div class="container">
+    <div id="selection-page" class="selection-page">
+        <h1>📝 文具的家：复习小魔法 📝</h1>
+        
+        <div class="section-title">✍️ 会写字（挑一挑）</div>
+        <div id="select-grid-xie" class="selection-grid"></div>
+        
+        <div class="section-title">📖 认读字（挑一挑）</div>
+        <div id="select-grid-ren" class="selection-grid"></div>
+
+        <button class="btn" onclick="startGame()">🚀 开启魔法消消乐</button>
+    </div>
+
+    <div id="game-page" class="game-page">
+        <div class="toolbar">
+            <div style="display:flex; align-items:center; position:relative;">
+                <div class="mascot">🐻</div>
+                <div id="mascot-bubble" class="bubble">先点汉字，再点拼音哦！</div>
+            </div>
+            <div class="score" id="score-display">🏆 得分: 0</div>
+            <div>
+                <button class="btn-tool" onclick="showHint()">💡 魔法提示</button>
+                <button class="btn-tool" style="background:#CDAA7D;box-shadow:0 4px 0 #A0815D;color:white;" onclick="backToSelect()">🏠 回到首页</button>
+            </div>
+        </div>
+        
+        <div id="game-grid" class="game-grid"></div>
+    </div>
+</div>
+
+<!-- ★ 全新全屏居中的胜利弹窗 ★ -->
+<div id="success-overlay">
+    <div class="success-modal">
+        <div class="modal-title">🎉 恭喜通关！ 🎉</div>
+        <div class="modal-emoji">🏅✨⭐🌟✨🏅</div>
+        <p style="font-size: 1.5rem; color: #555;">你真是太棒啦！</p>
+        <p id="final-score" style="font-size: 2rem; color: #4B7E5F; font-weight: bold;">得分：0</p>
+        <button class="modal-btn" onclick="closeModal()">继续闯关</button>
+        <button class="btn-tool" style="margin-top:15px; background:#E3F2E3;" onclick="backToSelect()">重新选择</button>
+    </div>
+</div>
+
+<script>
+    const writeWords = [
+        { char: '笔', pinyin: 'bǐ' }, { char: '知', pinyin: 'zhī' },
+        { char: '道', pinyin: 'dào' }, { char: '放', pinyin: 'fàng' },
+        { char: '平', pinyin: 'píng' }, { char: '安', pinyin: 'ān' }
+    ];
+    const readWords = [
+        { char: '具', pinyin: 'jù' }, { char: '铅', pinyin: 'qiān' },
+        { char: '新', pinyin: 'xīn' }, { char: '盒', pinyin: 'hé' },
+        { char: '些', pinyin: 'xiē' }, { char: '此', pinyin: 'cǐ' },
+        { char: '仔', pinyin: 'zǐ' }, { char: '检', pinyin: 'jiǎn' },
+        { char: '查', pinyin: 'chá' }, { char: '所', pinyin: 'suǒ' },
+        { char: '伙', pinyin: 'huǒ' }, { char: '伴', pinyin: 'bàn' }
+    ];
+
+    let selectedWords = [];
+    let currentFirstCard = null;
+    let isProcessing = false;
+    let score = 0;
+    let matchedCount = 0;
+    const bubble = document.getElementById('mascot-bubble');
+
+    function playSound(type) {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        if (type === 'correct') {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(660, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+        } else if (type === 'wrong') {
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+        } else if (type === 'win') {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523, audioCtx.currentTime);
+            oscillator.frequency.setValueAtTime(659, audioCtx.currentTime + 0.15);
+            oscillator.frequency.setValueAtTime(784, audioCtx.currentTime + 0.3);
+            oscillator.frequency.setValueAtTime(1046, audioCtx.currentTime + 0.45);
+            gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+            oscillator.start();
+        }
+        oscillator.stop(audioCtx.currentTime + 1);
+    }
+
+    function say(text) {
+        bubble.textContent = text;
+        bubble.style.opacity = 1;
+        setTimeout(() => { bubble.style.opacity = 0; }, 2500);
+    }
+
+    function initSelection() {
+        renderGroup('select-grid-xie', writeWords);
+        renderGroup('select-grid-ren', readWords);
+    }
+
+    function renderGroup(containerId, wordList) {
+        const grid = document.getElementById(containerId);
+        grid.innerHTML = '';
+        wordList.forEach((word, index) => {
+            const item = document.createElement('div');
+            item.className = 'select-item selected';
+            item.dataset.group = containerId;
+            item.dataset.index = index;
+            item.innerHTML = `${word.char}<span>${word.pinyin}</span>`;
+            item.onclick = function() { this.classList.toggle('selected'); };
+            grid.appendChild(item);
+        });
+    }
+
+    function startGame() {
+        selectedWords = [];
+        document.querySelectorAll('#select-grid-xie .select-item.selected').forEach(item => selectedWords.push(writeWords[item.dataset.index]));
+        document.querySelectorAll('#select-grid-ren .select-item.selected').forEach(item => selectedWords.push(readWords[item.dataset.index]));
+
+        if (selectedWords.length === 0) {
+            alert("请至少选择一个汉字宝宝哦！");
+            return;
+        }
+
+        document.getElementById('selection-page').style.display = 'none';
+        document.getElementById('game-page').style.display = 'block';
+        setupGame();
+    }
+
+    function backToSelect() {
+        document.getElementById('success-overlay').style.display = 'none';
+        document.getElementById('game-page').style.display = 'none';
+        document.getElementById('selection-page').style.display = 'block';
+        initSelection();
+    }
+
+    function closeModal() {
+        document.getElementById('success-overlay').style.display = 'none';
+        // 游戏重置，开始新的一局
+        setupGame();
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function setupGame() {
+        const gameGrid = document.getElementById('game-grid');
+        gameGrid.innerHTML = '';
+        score = 0; matchedCount = 0; isProcessing = false; currentFirstCard = null;
+        updateScore();
+        say("加油！看看哪个先配对！");
+
+        let cards = [];
+        selectedWords.forEach((word, i) => {
+            cards.push({ type: 'hanzi', value: word.char, pair: i });
+            cards.push({ type: 'pinyin', value: word.pinyin, pair: i });
+        });
+
+        cards = shuffle(cards);
+
+        cards.forEach((cardData) => {
+            const card = document.createElement('div');
+            card.className = `card ${cardData.type}`;
+            card.dataset.type = cardData.type;
+            card.dataset.pair = cardData.pair;
+            card.textContent = cardData.value;
+            card.onclick = function() { handleCardClick(this); };
+            gameGrid.appendChild(card);
+        });
+    }
+
+    function handleCardClick(card) {
+        if (isProcessing || card.classList.contains('removed')) return;
+        
+        if (currentFirstCard && currentFirstCard.dataset.type === card.dataset.type) {
+            currentFirstCard.classList.remove('selected');
+            currentFirstCard = card;
+            card.classList.add('selected');
+            return;
+        }
+
+        if (!currentFirstCard) {
+            currentFirstCard = card;
+            card.classList.add('selected');
+            return;
+        }
+
+        isProcessing = true;
+        card.classList.add('selected');
+
+        const first = currentFirstCard;
+        const second = card;
+
+        if (first.dataset.pair === second.dataset.pair) {
+            setTimeout(() => {
+                playSound('correct');
+                score += 10;
+                updateScore();
+                first.classList.add('removed');
+                second.classList.add('removed');
+                say("完美配对！你真棒！");
+                matchedCount++;
+                checkWin();
+                isProcessing = false;
+            }, 500);
+        } else {
+            setTimeout(() => {
+                playSound('wrong');
+                first.classList.add('wrong');
+                second.classList.add('wrong');
+                setTimeout(() => {
+                    first.classList.remove('wrong', 'selected');
+                    second.classList.remove('wrong', 'selected');
+                    say("再想一想，它们是一对哦~");
+                    isProcessing = false;
+                }, 500);
+            }, 300);
+        }
+        currentFirstCard = null;
+    }
+
+    function updateScore() {
+        document.getElementById('score-display').textContent = `🏆 得分: ${score}`;
+    }
+
+    function checkWin() {
+        if (matchedCount === selectedWords.length) {
+            setTimeout(() => {
+                playSound('win');
+                // 将总分填入弹窗
+                document.getElementById('final-score').textContent = `得分：${score}`;
+                // 弹出全屏居中弹窗
+                document.getElementById('success-overlay').style.display = 'flex';
+            }, 600);
+        }
+    }
+
+    function showHint() {
+        const cards = Array.from(document.querySelectorAll('.card:not(.removed)'));
+        if (cards.length === 0) return;
+        const firstCard = cards[0];
+        const pairId = firstCard.dataset.pair;
+        const secondCard = cards.find(c => c.dataset.pair === pairId && c !== firstCard);
+        if (secondCard) {
+            firstCard.classList.add('hint');
+            secondCard.classList.add('hint');
+            say("跟着闪烁的魔法光看一看！");
+            setTimeout(() => {
+                firstCard.classList.remove('hint');
+                secondCard.classList.remove('hint');
+            }, 3000);
+        }
+    }
+
+    window.onload = initSelection;
+</script>
+</body>
+</html>
